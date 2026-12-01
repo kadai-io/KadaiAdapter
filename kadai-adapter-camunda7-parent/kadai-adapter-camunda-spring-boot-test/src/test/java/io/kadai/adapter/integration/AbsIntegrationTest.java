@@ -20,6 +20,7 @@ package io.kadai.adapter.integration;
 
 import com.zaxxer.hikari.HikariDataSource;
 import io.kadai.KadaiConfiguration;
+import io.kadai.adapter.configuration.AdapterSpringContextProvider;
 import io.kadai.adapter.systemconnector.camunda.api.impl.HttpHeaderProvider;
 import io.kadai.classification.api.ClassificationService;
 import io.kadai.classification.api.exceptions.ClassificationNotFoundException;
@@ -43,6 +44,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
@@ -93,12 +95,20 @@ abstract class AbsIntegrationTest {
 
   @Autowired private HttpHeaderProvider httpHeaderProvider;
 
+  @Autowired private ApplicationContext applicationContext;
+
+  @Autowired private AdapterSpringContextProvider adapterSpringContextProvider;
+
   @Resource(name = "kadaiDataSource")
   private DataSource kadaiDataSource;
 
   @BeforeEach
   @WithAccessId(user = "admin")
   void setUp() throws Exception {
+    // AdapterSpringContextProvider keeps the ApplicationContext in a static field. Other test
+    // classes with a different configuration start (and close, via @DirtiesContext) their own
+    // context, which overwrites that field. Re-point it at the context used by this test.
+    adapterSpringContextProvider.setApplicationContext(applicationContext);
     // set up database connection staticly and only once.
     if (!isInitialised) {
       String schema =
