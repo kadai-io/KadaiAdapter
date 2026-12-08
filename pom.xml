@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>io.kadai</groupId>
   <artifactId>kadai-adapter-parent</artifactId>
-  <version>12.1.0</version>
+  <version>12.2.1-SNAPSHOT</version>
   <packaging>pom</packaging>
 
   <name>${project.groupId}:${project.artifactId}</name>
@@ -42,29 +42,29 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-    <version.kadai>12.1.0</version.kadai>
+    <version.kadai>12.2.1-SNAPSHOT</version.kadai>
 
     <!-- build dependencies -->
     <version.checkstyle>12.3.1</version.checkstyle>
-    <version.google-java-format>1.37.0</version.google-java-format>
+    <version.google-java-format>2.0.0</version.google-java-format>
     <version.maven.checkstyle>3.6.0</version.maven.checkstyle>
     <version.maven.compiler>3.16.0</version.maven.compiler>
     <version.maven.dependency>3.11.0</version.maven.dependency>
-    <version.maven.failsafe.plugin>3.6.0</version.maven.failsafe.plugin>
+    <version.maven.failsafe.plugin>3.6.1</version.maven.failsafe.plugin>
     <version.maven.jar>3.5.1</version.maven.jar>
     <version.maven.javadoc>3.12.0</version.maven.javadoc>
     <version.maven.jboss-as.plugin>7.9.Final</version.maven.jboss-as.plugin>
     <version.maven.resources>3.3.1</version.maven.resources>
-    <version.maven.sonar>5.8.0.7211</version.maven.sonar>
+    <version.maven.sonar>5.9.0.7382</version.maven.sonar>
     <version.maven.source>3.4.0</version.maven.source>
-    <version.maven.surefire.plugin>3.6.0</version.maven.surefire.plugin>
+    <version.maven.surefire.plugin>3.6.1</version.maven.surefire.plugin>
     <version.maven-war-plugin>3.5.1</version.maven-war-plugin>
 
-    <version.mybatis>3.5.19</version.mybatis>
+    <version.mybatis>3.6.0</version.mybatis>
     <version.spring.mybatis>4.1.0</version.spring.mybatis>
 
     <version.spring.plugin.core>3.0.0</version.spring.plugin.core>
-    <version.spring.boot>4.1.1</version.spring.boot>
+    <version.spring.boot>4.2.0</version.spring.boot>
 
     <version.jakarta.annotation>3.0.0</version.jakarta.annotation>
     <version.jakarta-ws-rs-api>4.0.0</version.jakarta-ws-rs-api>
@@ -76,7 +76,7 @@
     <version.hamcrest.json>0.3</version.hamcrest.json>
 
     <version.maven.gpg>3.2.8</version.maven.gpg>
-    <version.jacoco>0.8.15</version.jacoco>
+    <version.jacoco>0.8.16</version.jacoco>
     <version.sonatype.release>0.12.0</version.sonatype.release>
 
     <!-- sonar settings -->

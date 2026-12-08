@@ -42,12 +42,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import org.springframework.test.context.ContextConfiguration;
 
 @SpringBootTest(
     classes = KadaiAdapterTestApplication.class,
     webEnvironment = WebEnvironment.DEFINED_PORT)
 @AutoConfigureWebTestClient
 @ExtendWith(JaasExtension.class)
+@ContextConfiguration
 class Camunda7TaskEventErrorHandlerTest extends AbsIntegrationTest {
 
   @Autowired private AdapterManager adapterManager;
@@ -89,15 +91,13 @@ class Camunda7TaskEventErrorHandlerTest extends AbsIntegrationTest {
         "simple_user_task_process", "");
     List<InboundReferencedTask> referencedTasks =
         this.adapterManager.getInboundSystemConnectors().entrySet().stream()
-            .flatMap(
-                entry -> {
-                  InboundSystemConnector connector = entry.getValue();
-                  return connector.retrieveNewStartedReferencedTasks().stream()
-                      .peek(
-                          task ->
-                              connector.kadaiTaskFailedToBeCreatedForNewReferencedTask(
-                                  task, testException));
-                })
+            .flatMap(entry -> {
+              InboundSystemConnector connector = entry.getValue();
+              return connector.retrieveNewStartedReferencedTasks().stream()
+                  .peek(task ->
+                      connector.kadaiTaskFailedToBeCreatedForNewReferencedTask(
+                          task, testException));
+            })
             .toList();
 
     try {
@@ -140,15 +140,13 @@ class Camunda7TaskEventErrorHandlerTest extends AbsIntegrationTest {
 
     List<InboundReferencedTask> referencedTasks =
         this.adapterManager.getInboundSystemConnectors().entrySet().stream()
-            .flatMap(
-                entry -> {
-                  InboundSystemConnector connector = entry.getValue();
-                  return connector.retrieveNewStartedReferencedTasks().stream()
-                      .peek(
-                          task ->
-                              connector.kadaiTaskFailedToBeCreatedForNewReferencedTask(
-                                  task, testException));
-                })
+            .flatMap(entry -> {
+              InboundSystemConnector connector = entry.getValue();
+              return connector.retrieveNewStartedReferencedTasks().stream()
+                  .peek(task ->
+                      connector.kadaiTaskFailedToBeCreatedForNewReferencedTask(
+                          task, testException));
+            })
             .toList();
 
     Camunda7TaskEvent camunda7TaskEvent = getAnEventWithError(referencedTasks);
@@ -191,15 +189,13 @@ class Camunda7TaskEventErrorHandlerTest extends AbsIntegrationTest {
         "simple_user_task_process", "");
     List<InboundReferencedTask> referencedTasks =
         this.adapterManager.getInboundSystemConnectors().entrySet().stream()
-            .flatMap(
-                entry -> {
-                  InboundSystemConnector connector = entry.getValue();
-                  return connector.retrieveNewStartedReferencedTasks().stream()
-                      .peek(
-                          task ->
-                              connector.kadaiTaskFailedToBeCreatedForNewReferencedTask(
-                                  task, testException));
-                })
+            .flatMap(entry -> {
+              InboundSystemConnector connector = entry.getValue();
+              return connector.retrieveNewStartedReferencedTasks().stream()
+                  .peek(task ->
+                      connector.kadaiTaskFailedToBeCreatedForNewReferencedTask(
+                          task, testException));
+            })
             .toList();
     Camunda7TaskEvent camunda7TaskEvent = getAnEventWithError(referencedTasks);
     JSONObject errorJson = new JSONObject(camunda7TaskEvent.getError());
@@ -223,15 +219,13 @@ class Camunda7TaskEventErrorHandlerTest extends AbsIntegrationTest {
         "simple_user_task_process", "");
     List<InboundReferencedTask> referencedTasks =
         this.adapterManager.getInboundSystemConnectors().entrySet().stream()
-            .flatMap(
-                entry -> {
-                  InboundSystemConnector connector = entry.getValue();
-                  return connector.retrieveNewStartedReferencedTasks().stream()
-                      .peek(
-                          task ->
-                              connector.kadaiTaskFailedToBeCreatedForNewReferencedTask(
-                                  task, testException));
-                })
+            .flatMap(entry -> {
+              InboundSystemConnector connector = entry.getValue();
+              return connector.retrieveNewStartedReferencedTasks().stream()
+                  .peek(task ->
+                      connector.kadaiTaskFailedToBeCreatedForNewReferencedTask(
+                          task, testException));
+            })
             .toList();
     Camunda7TaskEvent camunda7TaskEvent = getAnEventWithError(referencedTasks);
     JSONObject errorJson = new JSONObject(camunda7TaskEvent.getError());
@@ -299,12 +293,10 @@ class Camunda7TaskEventErrorHandlerTest extends AbsIntegrationTest {
     List<Camunda7TaskEvent> allEvents = kadaiOutboxRequester.getAllEvents();
 
     return allEvents.stream()
-        .filter(
-            event ->
-                referencedTasks.stream()
-                    .anyMatch(
-                        task ->
-                            event.getId() == ((Camunda7InboundReferencedTask) task).taskEventId()))
+        .filter(event ->
+            referencedTasks.stream()
+                .anyMatch(
+                    task -> event.getId() == ((Camunda7InboundReferencedTask) task).taskEventId()))
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("No matching Camunda7TaskEvent found"));
   }

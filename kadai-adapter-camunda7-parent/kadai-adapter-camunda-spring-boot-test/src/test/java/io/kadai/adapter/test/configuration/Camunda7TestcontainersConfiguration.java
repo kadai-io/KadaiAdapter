@@ -65,7 +65,7 @@ public final class Camunda7TestcontainersConfiguration {
   public static final String POSTGRES_IMAGE = "postgres:16-alpine";
   public static final String DB2_IMAGE = "ibmcom/db2:11.5.0.0a";
   public static final String ORACLE_IMAGE = "gvenzl/oracle-xe:21-slim-faststart";
-  public static final String CAMUNDA_IMAGE = "camunda/camunda-bpm-platform:run-7.24.0";
+  public static final String CAMUNDA_IMAGE = "ghcr.io/kadai-io/camunda-bpm-platform:run-7.24.0";
   public static final String DB_ALIAS = "db";
   public static final String DB_NAME = "camunda";
   public static final String CAMUNDA_ENGINE_IDENTIFIER = "default";
@@ -352,11 +352,10 @@ public final class Camunda7TestcontainersConfiguration {
     }
     try (Stream<Path> jars = Files.list(USERLIB_DIR)) {
       jars.filter(p -> p.toString().endsWith(".jar"))
-          .forEach(
-              jar ->
-                  container.withCopyFileToContainer(
-                      MountableFile.forHostPath(jar.toAbsolutePath().toString()),
-                      "/camunda/configuration/userlib/" + jar.getFileName().toString()));
+          .forEach(jar ->
+              container.withCopyFileToContainer(
+                  MountableFile.forHostPath(jar.toAbsolutePath().toString()),
+                  "/camunda/configuration/userlib/" + jar.getFileName().toString()));
     } catch (IOException e) {
       throw new IllegalStateException("Failed to enumerate userlib jars in " + USERLIB_DIR, e);
     }
@@ -370,11 +369,10 @@ public final class Camunda7TestcontainersConfiguration {
     try (Stream<Path> bpmns = Files.list(PROCESSES_DIR)) {
       bpmns
           .filter(p -> p.toString().endsWith(".bpmn"))
-          .forEach(
-              bpmn ->
-                  container.withCopyFileToContainer(
-                      MountableFile.forHostPath(bpmn.toAbsolutePath().toString()),
-                      "/camunda/configuration/resources/" + bpmn.getFileName().toString()));
+          .forEach(bpmn ->
+              container.withCopyFileToContainer(
+                  MountableFile.forHostPath(bpmn.toAbsolutePath().toString()),
+                  "/camunda/configuration/resources/" + bpmn.getFileName().toString()));
     } catch (IOException e) {
       throw new IllegalStateException("Failed to enumerate BPMN files in " + PROCESSES_DIR, e);
     }
