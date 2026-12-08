@@ -467,11 +467,7 @@ public class Camunda7TaskEventsService {
     }
 
     List<String> engines = filterParams.get(ENGINE);
-    if (engines == null
-        || engines.size() != 1
-        || engines.get(0) == null
-        || engines.get(0).isBlank()
-        || engines.get(0).codePoints().anyMatch(Character::isISOControl)) {
+    if (engines == null || engines.size() != 1 || engines.get(0).isBlank()) {
       throw new InvalidArgumentException("engine param must contain one non-blank identifier");
     }
 

@@ -2,13 +2,17 @@ package io.kadai.adapter.camunda.outbox.rest.repository;
 
 public class H2Camunda7OutboxSqlProvider implements Camunda7OutboxSqlProvider {
 
-  // Compare bytes to preserve case-sensitive engine matching even with H2 IGNORECASE=TRUE.
+  // The default outbox H2 URL sets IGNORECASE=TRUE, which makes VARCHAR comparisons
+  // case-insensitive. Comparing bytes keeps engine matching exact, like on the other databases.
+  private static final String ENGINE_FILTER =
+      "and cast(system_engine_identifier as varbinary) = cast(? as varbinary) ";
+
   @Override
   public String getCreateEventsFilteredBySystemEngineId(String schema, int maxRows) {
     final String sql =
         "select * from %s.event_store where type = ? "
             + "and remaining_retries>0 and blocked_until < ? "
-            + "and cast(system_engine_identifier as varbinary) = cast(? as varbinary) "
+            + ENGINE_FILTER
             + "fetch first %d rows only";
     return String.format(sql, schema, maxRows);
   }
@@ -27,7 +31,7 @@ public class H2Camunda7OutboxSqlProvider implements Camunda7OutboxSqlProvider {
     final String sql =
         "select * from %s.event_store where type = ? and (lock_expire < ? or lock_expire is null) "
             + "and remaining_retries>0 and blocked_until < ? "
-            + "and cast(system_engine_identifier as varbinary) = cast(? as varbinary) "
+            + ENGINE_FILTER
             + "fetch first %d rows only for update skip locked";
     return String.format(sql, schema, maxRows);
   }
@@ -44,7 +48,7 @@ public class H2Camunda7OutboxSqlProvider implements Camunda7OutboxSqlProvider {
   public String getCompleteAndDeleteEventsFilteredBySystemEngineId(String schema, int maxRows) {
     final String sql =
         "select * from %s.event_store where (type = ? OR type = ?) "
-            + "and cast(system_engine_identifier as varbinary) = cast(? as varbinary) "
+            + ENGINE_FILTER
             + "fetch first %d rows only";
     return String.format(sql, schema, maxRows);
   }
@@ -63,9 +67,9 @@ public class H2Camunda7OutboxSqlProvider implements Camunda7OutboxSqlProvider {
       String schema, int maxRows) {
     final String sql =
         "select * from %s.event_store where (type = ? OR type = ?) and (lock_expire < ? or"
-            + " lock_expire is null)"
-            + " and cast(system_engine_identifier as varbinary) = cast(? as varbinary)"
-            + " fetch first %d rows only for update skip locked";
+            + " lock_expire is null) "
+            + ENGINE_FILTER
+            + "fetch first %d rows only for update skip locked";
     return String.format(sql, schema, maxRows);
   }
 

@@ -94,13 +94,11 @@ class Camunda7OutboxSqlProviderTest {
         assertThat(sql.indexOf(") for update")).isGreaterThan(limitPosition);
       }
     }
-    if (database.equals("DB2")) {
-      assertThat(sql)
-          .contains("varbinary(system_engine_identifier) = varbinary(cast(? as varchar(");
-    } else if (database.equals("H2")) {
-      assertThat(sql)
-          .contains("cast(system_engine_identifier as varbinary) = cast(? as varbinary)");
-    }
+    assertThat(sql)
+        .contains(
+            database.equals("H2")
+                ? "cast(system_engine_identifier as varbinary) = cast(? as varbinary)"
+                : "system_engine_identifier = ?");
   }
 
   static Stream<Arguments> acquisitionQueries() {

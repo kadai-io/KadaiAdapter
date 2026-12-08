@@ -34,6 +34,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.core.JacksonException;
@@ -96,11 +97,9 @@ public class Camunda7TaskRetriever {
       Duration lockDuration,
       String engineIdentifier) {
 
-    if (engineIdentifier != null
-        && (engineIdentifier.isBlank()
-            || engineIdentifier.codePoints().anyMatch(Character::isISOControl))) {
+    if (engineIdentifier != null && engineIdentifier.isBlank()) {
       throw new IllegalArgumentException(
-          "Configured Camunda 7 engine identifier must not be blank or contain control characters");
+          "Configured Camunda 7 engine identifier must not be blank");
     }
     String durationParameter = lockDuration == null ? "" : "&lock-for=" + lockDuration.toSeconds();
     String requestUrl = camundaSystemTaskEventUrl + eventSelector + durationParameter;
@@ -125,6 +124,10 @@ public class Camunda7TaskRetriever {
               .toEntity(Camunda7TaskEventListResource.class)
               .getBody();
 
+      if (camunda7TaskEventListResource == null
+          || camunda7TaskEventListResource.getCamunda7TaskEvents() == null) {
+        return Collections.emptyList();
+      }
       List<Camunda7TaskEvent> retrievedEvents =
           camunda7TaskEventListResource.getCamunda7TaskEvents();
 
@@ -144,11 +147,15 @@ public class Camunda7TaskRetriever {
               + camundaSystemTaskEventUrl,
           e);
       if (engineIdentifier != null) {
-        throw new IllegalStateException(
-            "Failed to acquire Camunda 7 events for engine "
+        String message =
+            "Failed to retrieve Camunda 7 events for engine "
                 + engineIdentifier
-                + "; verify that the outbox server supports the engine query parameter",
-            e);
+                + " from "
+                + camundaSystemTaskEventUrl;
+        if (e instanceof HttpClientErrorException.BadRequest) {
+          message += "; verify that the outbox server supports the engine query parameter";
+        }
+        throw new IllegalStateException(message, e);
       }
     }
 

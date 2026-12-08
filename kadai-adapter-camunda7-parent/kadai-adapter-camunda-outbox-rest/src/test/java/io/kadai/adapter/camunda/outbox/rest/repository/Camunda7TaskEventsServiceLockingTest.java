@@ -314,7 +314,7 @@ class Camunda7TaskEventsServiceLockingTest {
   @Test
   void should_RejectMalformedOrUnsupportedEngineRequests() {
     List<MultivaluedMap<String, String>> invalidRequests = new ArrayList<>();
-    for (String invalid : List.of("", "  ", "A\nB")) {
+    for (String invalid : List.of("", "  ", "\t")) {
       invalidRequests.add(filteredParams("create", invalid, true));
     }
     MultivaluedMap<String, String> repeated = filteredParams("create", "A", true);

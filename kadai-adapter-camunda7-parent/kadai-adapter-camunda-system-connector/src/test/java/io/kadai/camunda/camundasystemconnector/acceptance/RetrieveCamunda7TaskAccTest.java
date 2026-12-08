@@ -32,6 +32,7 @@ import io.kadai.adapter.systemconnector.camunda.mapper.Camunda7ReferencedTaskMap
 import io.kadai.camunda.camundasystemconnector.configuration.CamundaConnectorTestConfiguration;
 import io.kadai.task.api.TaskState;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import okhttp3.mockwebserver.MockResponse;
@@ -40,6 +41,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
@@ -327,7 +329,41 @@ class RetrieveCamunda7TaskAccTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"", " ", "A\nB", "A\tB", "A\u007fB"})
+  @ValueSource(strings = {"{}", "{\"camunda7TaskEvents\":null}"})
+  void should_ReturnEmptyList_When_ResponseContainsNoEventList(String body) {
+    String url = mockWebServer.url("").toString();
+    for (String engine : Arrays.asList(null, "A")) {
+      mockWebServer.enqueue(
+          new MockResponse()
+              .setHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
+              .setBody(body));
+
+      assertThat(camunda7TaskRetriever.retrieveNewStartedCamunda7Tasks(url, engine, null))
+          .isEmpty();
+    }
+  }
+
+  @ParameterizedTest
+  @CsvSource({"400, true", "500, false"})
+  void should_HintAtEngineParameterSupport_Only_When_OutboxRejectsRequest(
+      int status, boolean expectHint) {
+    mockWebServer.enqueue(new MockResponse().setResponseCode(status));
+
+    String url = mockWebServer.url("").toString();
+    var thrown =
+        assertThatThrownBy(
+                () -> camunda7TaskRetriever.retrieveNewStartedCamunda7Tasks(url, "A", null))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageStartingWith("Failed to retrieve Camunda 7 events for engine A from " + url);
+    if (expectHint) {
+      thrown.hasMessageContaining("supports the engine query parameter");
+    } else {
+      thrown.hasMessageNotContaining("supports the engine query parameter");
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", " ", "\t"})
   void should_RejectInvalidEngineBeforeSendingRequest(String engine) {
     String url = mockWebServer.url("").toString();
     assertThatThrownBy(
