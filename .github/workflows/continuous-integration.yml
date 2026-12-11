@@ -254,7 +254,7 @@ jobs:
     if: needs.detect_changes.outputs.code_changed == 'true' || startsWith(github.ref, 'refs/tags/')
     steps:
       - name: Start Eco CI Measurement
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: start-measurement
           project: KADAI Adapter
@@ -281,13 +281,13 @@ jobs:
       - name: Compile and build
         run: ./mvnw -B install -DskipTests -Djacoco.skip -T 1C ${{ env.MAVEN_JAVA_21_ARGS }}
       - name: Eco CI Measurement of mvn install
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: get-measurement
           label: 'build: mvn install'
         continue-on-error: true
       - name: Show Eco CI Results
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: display-results
           display-badge: true
@@ -320,7 +320,7 @@ jobs:
     steps:
       - name: Start Eco CI Measurement
         if: matrix.java_version == 21 && matrix.database == 'H2'
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: start-measurement
           project: KADAI Adapter
@@ -360,14 +360,14 @@ jobs:
           DB: ${{ matrix.database }}
       - name: Eco CI Measurement of ${{ matrix.module }}
         if: matrix.java_version == 21 && matrix.database == 'H2'
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: get-measurement
           label: 'test: ${{ matrix.module }}'
         continue-on-error: true
       - name: Show Eco CI Results
         if: matrix.java_version == 21 && matrix.database == 'H2'
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: display-results
           display-badge: true
@@ -404,7 +404,7 @@ jobs:
       GPG_TTY: $(tty)
     steps:
       - name: Start Eco CI Measurement
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: start-measurement
           project: KADAI Adapter
@@ -478,13 +478,13 @@ jobs:
           MAVEN_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
       - name: Eco CI Measurement of release deploy
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: get-measurement
           label: 'release_artifacts: mvn deploy'
         continue-on-error: true
       - name: Show Eco CI Results
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: display-results
           display-badge: true
@@ -516,7 +516,7 @@ jobs:
       needs.test.result != 'cancelled'
     steps:
       - name: Start Eco CI Measurement
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: start-measurement
           project: KADAI Adapter
@@ -559,13 +559,13 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_ORGANIZATION: ${{ secrets.SONAR_ORGANIZATION }}
       - name: Eco CI Measurement of sonar verify
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: get-measurement
           label: 'upload_to_sonar: mvn verify + sonar'
         continue-on-error: true
       - name: Show Eco CI Results
-        uses: green-coding-solutions/eco-ci-energy-estimation@v6
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: display-results
           display-badge: true
