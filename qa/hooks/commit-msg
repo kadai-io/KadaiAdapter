@@ -1,14 +1,15 @@
 #!/bin/bash
 MSG_FILE=$1
 COMMIT_MESSAGE="$(cat $MSG_FILE)"
-REGEX='^((ADPT)-[0-9]+):'
+REGEX='^(Close|Closes|Closed|Fix|Fixes|Fixed|Resolve|Resolves|Resolved) #([0-9]+)'
 if [[ $COMMIT_MESSAGE =~ $REGEX ]]; then
- TICKET=${BASH_REMATCH[1]}
- if [[ $RESULT =~ "errorMessages" ]]; then
-  echo -e "\033[0;31mERROR:\033[0m $TICKET is not a valid ticket number"
+ TICKET=${BASH_REMATCH[2]}
+ RESULT=$(curl -s https://api.github.com/repos/kadai-io/KadaiAdapter/issues/$TICKET)
+ if [[ $RESULT =~ "\"message\": \"Not Found\"" ]]; then
+  echo -e "\033[0;31mERROR:\033[0m $TICKET is not a valid GitHub issue"
   exit 1
  fi
 else
- echo -e "\033[0;31mERROR:\033[0m Prefix Git commit messages with the ticket number, e.g. ADPT-140: xyz..."
+ echo -e "\033[0;31mERROR:\033[0m Prefix Git commit messages with the GitHub issue, e.g. Closes #574 - xyz..."
  exit 1
 fi

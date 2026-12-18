@@ -36,3 +36,6 @@ Thumbs.db
 # java-format
 .java-format-cache
 /.ai/mcp/mcp.json
+
+# Personal agent instructions
+CLAUDE.local.md

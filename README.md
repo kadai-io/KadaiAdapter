@@ -12,23 +12,32 @@ system, e.g. [Camunda BPM](https://camunda.com/).
 ## 🧫Components
 
 The Kadai Adapter repository consists of the Kadai adapter, sample connectors to Camunda and Kadai
-as well as an outbox REST-Service, and it's SpringBoot-Starter and listeners for Camunda. In
+as well as an outbox REST-Service, its SpringBoot-Starter and listeners for Camunda 7, and a connector for Camunda 8. In
 addition to that there are various example and test modules.
 
 The sample implementation of the camunda-system-connector uses
 the [Transactional-Outbox-Pattern](https://microservices.io/patterns/data/transactional-outbox.html).
 
-| **Component**                                             | **Description**                                                                                                                                                                                                                                   |
-|-----------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **kadai-adapter**                                         | The adapter. Defines the service provider SPIs and APIs for SystemConnector (connects to the external system) and KadaiConnector (connects to kadai). These connectors are plugged in at runtime via SPI mechanisms.                              |
-| **kadai-adapter-camunda-system-connector**                | Sample implementation of SystemConnector SPI. Connects to camunda systems via camunda's REST API.                                                                                                                                                 |
-| **kadai-adapter-kadai-connector**                         | Sample implementation of KadaiConnector SPI. Connects to one kadai system via kadai's Java API which accesses the database directly.                                                                                                              |
-| **kadai-adapter-camunda-listener**                        | Contains a TaskListener, ParseListener, ParseListenerProcessEnginePlugin, and OutboxSchemaCreator as client-side components of camunda-system-connector.                                                                                          |
-| **kadai-adapter-camunda-outbox-rest**                     | An outbox REST-Service which allows the adapter to query events from the outbox tables, implemented using JAX-RS. The concept of the outbox-pattern can be found under the "Notes for sample implementation of camunda-system-connector" section. |
-| **kadai-adapter-camunda-outbox-rest-spring-boot-starter** | SpringBoot-Starter in case the REST-Service is used within a SpringBoot-Application.                                                                                                                                                              |
-| **kadai-adapter-camunda-spring-boot-sample**              | SpringBoot-Application containing the adapter with the sample camunda-system-connector implementation.                                                                                                                                            |
-| **kadai-adapter-camunda-spring-boot-test**                | SpringBoot-Application containing camunda, the adapter, and the outbox REST-Service to test a complete scenario.                                                                                                                                  |
-| **kadai-adapter-camunda-listener-example**                | Example Process-Application that can be deployed to camunda.                                                                                                                                                                                      |
+| **Component** | **Description** |
+| --- | --- |
+| kadai-adapter | The adapter. Defines the APIs and SPIs for the SystemConnector (connects to the external system) and the KadaiConnector (connects to KADAI). The connectors are plugged in at runtime via the Java SPI mechanism. |
+| kadai-adapter-kadai-connector | Implementation of the KadaiConnector SPI. Connects to one KADAI system via KADAI's Java API, which accesses the database directly. |
+| kadai-adapter-spring-boot-test | Test module providing the kernel setup (`@KadaiAdapterSpringBootTest`) for integration tests of adapter plugins. |
+| **Camunda 7** | |
+| kadai-adapter-camunda-system-connector | Implementation of the SystemConnector SPI for Camunda 7. Connects via Camunda's REST API and the outbox REST service. |
+| kadai-adapter-camunda-listener | Client-side components of the Camunda 7 SystemConnector: TaskListener, ParseListener, ParseListenerProcessEnginePlugin and the OutboxSchemaCreator. |
+| kadai-adapter-camunda-outbox-rest | Outbox REST service which allows the adapter to query events from the outbox tables, implemented using JAX-RS. |
+| kadai-adapter-camunda-outbox-rest-spring-boot-starter | Spring Boot starter for running the outbox REST service within a Spring Boot application. |
+| kadai-adapter-camunda-spring-boot-example | Spring Boot application containing the adapter with the Camunda 7 SystemConnector. |
+| kadai-adapter-camunda-spring-boot-example-oauth2 | Example showcasing the OAuth2 client-credentials flow for the Camunda 7 outbox REST API. |
+| kadai-adapter-camunda-listener-example | Example process application that can be deployed to Camunda 7. |
+| camunda-outbox-example-boot | Spring Boot application running Camunda 7 with the listener and the outbox REST service. |
+| kadai-adapter-camunda-spring-boot-test | End-to-end tests with Camunda 7, the adapter and the outbox REST service (Testcontainers). |
+| **Camunda 8** | |
+| kadai-adapter-camunda-8-system-connector | Implementation of the SystemConnector SPI for Camunda 8. |
+| kadai-adapter-camunda-8-spring-boot-example | Spring Boot application containing the adapter with the Camunda 8 SystemConnector. |
+| kadai-adapter-camunda-8-spring-boot-global-user-task-listener-example | Camunda 8 example using a global user task listener. |
+| kadai-adapter-camunda-8-spring-boot-multi-tenancy-example | Camunda 8 example with multi-tenancy. |
 
 ## 🔗The Adapter defines two SPIs
 
